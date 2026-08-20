@@ -9,7 +9,10 @@ jobs:
     - name: Download & Setup Ngrok
       run: |
         Invoke-WebRequest https://bin.equinox.io/c/b4Pvu23DygW/ngrok-v3-stable-windows-amd64.zip -OutFile ngrok.zip
-        Expand-Archive ngrok.zip
+        if (!(Test-Path ngrok.zip)) {
+          Invoke-WebRequest https://bin.equinox.io/c/4VmDzA7iaHb/ngrok-stable-windows-amd64.zip -OutFile ngrok.zip
+        }
+        Expand-Archive ngrok.zip -DestinationPath ngrok -Force
     - name: Connect Ngrok
       run: .\ngrok\ngrok.exe authtoken ${{ secrets.NGROK_AUTH_TOKEN }}
     - name: Enable RDP
