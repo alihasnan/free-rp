@@ -1,4 +1,4 @@
-name: Windows RDP
+name: Chrome Remote Desktop
 
 on: workflow_dispatch
 
@@ -6,23 +6,14 @@ jobs:
   build:
     runs-on: windows-latest
     steps:
-    - name: Install & Setup Ngrok
+    - name: Download & Install Chrome Remote Desktop
       run: |
-        choco install ngrok -y
-    - name: Connect Ngrok
-      run: ngrok authtoken ${{ secrets.NGROK_AUTH_TOKEN }}
-    - name: Enable RDP
+        Invoke-WebRequest -Uri https://dl.google.com/remotedesktop/chromeremotedesktophost.msi -OutFile chromeremotedesktophost.msi
+        Start-Process msiexec.exe -ArgumentList '/i chromeremotedesktophost.msi /qn' -Wait
+    - name: Setup CRD Command
       run: |
-        Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
-        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
-    - name: Set Password & Print IP
+        $crdCode = "${{ secrets.CRD_CODE }}"
+        Invoke-Expression $crdCode
+    - name: Keep Alive
       run: |
-        net user runneradmin Password123!
-        $endpoints = Invoke-RestMethod -Uri "http://127.0.0.1:4040/api/tunnels"
-        Write-Host "=========================================="
-        Write-Host "RDP Address: $($endpoints.tunnels[0].public_url)"
-        Write-Host "Username: runneradmin"
-        Write-Host "Password: Password123!"
-        Write-Host "=========================================="
-    - name: Start RDP Tunnel
-      run: ngrok tcp 3389
+        while ($true) { Start-Sleep -Seconds 3600 }
