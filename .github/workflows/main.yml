@@ -15,5 +15,14 @@ jobs:
       run: |
         Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name "fDenyTSConnections" -Value 0
         Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+    - name: Set Password & Print IP
+      run: |
+        net user runneradmin Password123!
+        $endpoints = Invoke-RestMethod -Uri "http://127.0.0.1:4040/api/tunnels"
+        Write-Host "=========================================="
+        Write-Host "RDP Address: $($endpoints.tunnels[0].public_url)"
+        Write-Host "Username: runneradmin"
+        Write-Host "Password: Password123!"
+        Write-Host "=========================================="
     - name: Start RDP Tunnel
       run: ngrok tcp 3389
